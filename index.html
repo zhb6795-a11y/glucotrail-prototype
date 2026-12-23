@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>糖跡 GlucoTrail — 界面原型</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#111;--sub:#5b6470;--line:#d9dde3;--accent:#1f3864;--warn:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header .banner{font-weight:600}
+header .sp{flex:1}
+select,button{font:inherit}
+select{padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff}
+select option{color:#000}
+main{display:flex;gap:24px;padding:24px;align-items:flex-start;flex-wrap:wrap}
+nav{width:230px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:80vh;overflow:auto}
+nav h3{margin:4px 6px 8px;font-size:13px;color:var(--sub)}
+nav button{display:block;width:100%;text-align:left;padding:6px 8px;margin:2px 0;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--ink)}
+nav button:hover{background:#eef1f5}
+nav button.on{background:var(--accent);color:#fff}
+.phone{width:390px;min-height:760px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.phone h2{font-size:18px;margin:6px 0 12px}
+.body{flex:1;overflow:auto}
+.body p{margin:8px 0}
+.body .lead{font-weight:600}
+.body ul{margin:6px 0 6px 18px;padding:0}
+.body li{margin:3px 0}
+.note{background:#f2f5f9;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;font-size:13.5px}
+.mock{border:1px dashed var(--line);border-radius:8px;padding:10px;margin:10px 0}
+.mock .bar{height:8px;border-radius:4px;background:#e6eaf0;margin:6px 0}
+.mock .row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
+.chk input{margin-top:4px}
+.plan{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;display:flex;justify-content:space-between}
+.plan small{color:var(--sub)}
+.toggle{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.switch{width:44px;height:24px;border-radius:12px;background:#c9ced6;position:relative;cursor:pointer;border:0}
+.switch.on{background:#2e7d32}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on::after{left:23px}
+.ctas{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.btn{padding:11px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.danger{background:var(--warn);color:#fff;border-color:var(--warn)}
+.nav2{display:flex;gap:8px;margin-top:10px}
+.nav2 .btn{flex:1}
+.hint{font-size:12.5px;color:var(--sub);margin-top:8px}
+.done{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:10px;margin:10px 0}
+footer{padding:16px 24px;color:var(--sub);font-size:13px}
+input[type=date],input[type=text]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <span class="banner" id="proto"></span>
+  <span class="sp"></span>
+  <button id="demoBtn" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;cursor:pointer"></button>
+  <span id="flowPos" style="font-size:13px;opacity:.85"></span>
+  <label style="font-size:13px"><span id="langLabel"></span>
+    <select id="langSel">
+      <option value="zh-Hans">简体中文</option>
+      <option value="zh-Hant">繁體中文</option>
+      <option value="en">English</option>
+    </select>
+  </label>
+</header>
+<main>
+  <nav><h3 id="jumpLabel"></h3><div id="nav"></div></nav>
+  <div class="phone">
+    <h2 id="title"></h2>
+    <div class="body" id="body"></div>
+    <div class="ctas" id="ctas"></div>
+    <div class="nav2">
+      <button class="btn" id="back"></button>
+      <button class="btn" id="next"></button>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script>
+const S = {"zh-Hans": {"onboarding.welcome.title": "欢迎使用糖跡", "onboarding.welcome.body_ref": "糖跡帮助你记录血糖、用药、饮食与运动，并回顾趋势。\n请先了解三件事：\n- 糖跡不是医疗器械，不测量血糖。\n- 糖跡不提供诊断、治疗或用药建议，也不预测血糖。\n- 糖跡不替代医生。做医疗决定前请咨询医生。\n如身体不适或出现紧急情况，请立即求医，或在香港致电 999。", "onboarding.welcome.cta": "我已了解", "age.title": "确认你的年龄", "age.body_ref": "糖跡仅供 18 岁或以上人士使用。\n请输入你的出生日期。我们只用它确认你的年龄，不会要求你提供身份证件。", "age.cta": "继续", "age.under18": "抱歉，糖跡暂不适合你使用。如你有血糖管理需要，请与家人或医护人员一起处理。", "terms.title": "条款与隐私政策", "terms.checkbox": "我已阅读并同意《服务条款》与《隐私政策》", "terms.cta": "同意并继续", "health_consent.title": "我们需要处理你的健康资料", "health_consent.body_ref": "为了提供记录、图表与趋势功能，我们需要处理你录入的健康资料，包括血糖读数、用药、饮食、运动、体感与备注。\n- 这些资料默认只储存在你的设备上。\n- 我们不会用于广告或市场推广。\n- 我们不会出售你的资料。\n- 你可以随时导出、更正或删除。", "health_consent.checkbox": "我同意糖跡按《隐私政策》处理我的健康资料", "health_consent.cta_primary": "同意并继续", "health_consent.cta_secondary": "暂不使用", "healthkit.title": "从「健康」导入血糖读数（可选）", "healthkit.body_ref": "如果你的血糖仪或连续血糖监测仪的配套 App 已把读数写入 iPhone 的「健康」App，糖跡可以把它们导入，省去手动输入。\n- 糖跡只会读取血糖样本，不会写入任何资料。\n- 读数由你的设备测量，糖跡只作记录。\n- 你可以随时在「设置」>「健康」中撤回授权。", "healthkit.cta_primary": "前往授权", "healthkit.cta_secondary": "稍后再说", "camera.title": "用相机记录餐点（可选）", "camera.body_ref": "拍摄餐点照片，糖跡会估算热量与碳水化合物。\n- 照片只储存在你的设备上。\n- 估算值仅供参考，可能不准确。\n- 相机不会用于测量血糖。", "camera.cta_primary": "允许相机", "camera.cta_secondary": "不用", "voice.title": "用语音输入记录（可选）", "voice.body_ref": "说出你的记录，例如「昨晚睡前 6.1，餐后两小时 8.9」，糖跡会帮你转成结构化记录。\n- 语音在你的设备上处理。\n- 关闭后仍可用文字输入。", "voice.cta_primary": "允许语音", "voice.cta_secondary": "不用", "notif.title": "提醒通知（可选）", "notif.body_ref": "糖跡可以在你设置的时间提醒你记录。\n- 通知内容不会包含你的血糖数值或任何健康资料。\n- 关闭通知后，所有提醒仍可在 App 内查看。", "notif.opt_reminder": "记录提醒", "notif.opt_marketing": "产品与优惠信息（可随时取消）", "notif.cta": "完成", "cloud_ai.title": "云端 AI 增强（可选）", "cloud_ai.provider": "Microsoft Corporation（微软）", "cloud_ai.transmit_ref": "开启后，以下资料会传送至 Microsoft Corporation（微软），用于解析你的输入并生成文字摘要：\n会传送\n- 去识别化后的血糖数值、单位、测量类型与相对时间\n- 你输入的文字内容或语音转写内容\n- 餐点照片中食物区域的裁剪图像\n不会传送\n- 你的姓名、邮箱地址、账户资料\n- 备注文字\n- 完整健康档案\n- 设备识别码与精确时间戳", "cloud_ai.location": "香港区域，可能在亚太地区内的其他区域处理", "cloud_ai.retention": "服务商的滥用监控可能保留最多 30 天；我们已申请关闭该保留，但无法保证零保留", "cloud_ai.training": "微软不会用你的资料训练或改进其模型", "cloud_ai.off_path": "设置 > 云端 AI 增强", "cloud_ai.cta_on": "开启", "cloud_ai.cta_off": "暂不开启", "settings.ai.title": "人工智能", "settings.ai.master": "人工智能功能（总开关）", "settings.ai.cloud": "云端 AI 增强", "settings.ai.records": "我的 AI 记录", "paywall.title": "糖跡 Plus", "paywall.body_ref": "解锁更多功能：\n- 导出 PDF 报告\n- 长期趋势（超过 90 天）\n- 多设备端对端加密同步\n- 云端 AI 增强与 AI 高级摘要\n免费功能不受影响：记录、图表、HealthKit 导入、导出 CSV、删除账户，全部免费。", "paywall.plan_monthly": "HK$38／月", "paywall.plan_annual": "HK$238／年", "paywall.plan_annual_equiv": "折算约 HK$19.8／月", "paywall.trial_disclosure": "首 1 个月免费，其后按所选方案自动续期（每月 HK$38 或每年 HK$238），除非你在续期前取消。可随时在 App Store 的订阅设置中取消；取消后仍可使用至目前周期结束。", "paywall.cta_trial": "开始 1 个月免费试用", "paywall.cta_restore": "恢复购买", "export.title": "导出记录", "export.body_ref": "CSV 导出为免费功能，包含你的全部记录。\nPDF 报告为订阅功能。\n导出的档案由你自行保管与分享。档案不是医疗报告。", "export.cta_csv": "导出 CSV", "export.cta_pdf": "导出 PDF（需订阅）", "delete.title": "删除账户及全部资料", "delete.body_ref": "删除后以下资料会被永久移除：\n- 设备上的全部记录\n- 服务器端的账户资料与备份\n- AI 处理记录与审计日志（法律要求保留的部分除外）\n- 第三方处理者持有的你的资料\n删除后无法复原。 如需保留记录，请先导出。", "delete.confirm_hint": "输入「删除」以确认", "delete.cta_delete": "永久删除", "delete.cta_cancel": "取消", "delete.done": "你的账户与全部资料已删除。", "disclaimer.launch": "本应用不提供医疗建议。做医疗决定前请咨询医生。", "disclaimer.chart": "本应用仅作记录，不是医疗器械。读数由你的血糖仪或连续血糖监测仪测量。", "disclaimer.ai": "AI 生成，仅供参考，不构成医疗建议。", "extreme.body": "这个读数明显偏离你设置的范围。糖跡不能判断原因，也不能提供处置建议。如你身体不适，请立即求医，或在香港致电 999。", "extreme.cta": "我知道了", "out_of_range.body": "这个读数超出你设置的范围（{low}–{high} {unit}）。建议联系医护人员。糖跡不提供医疗建议。", "push.record_confirm": "你有 1 条待确认的记录", "push.nothing_today": "今日尚未记录", "push.trial_ending": "你的免费试用即将结束，可在 App Store 订阅设置中管理", "push.renewal": "你的订阅即将续期，可在 App Store 订阅设置中管理", "edu.disclaimer": "本内容仅供一般参考，不构成医疗建议。内容来源：{source}，更新日期：{date}。", "ai_feedback.question": "这段 AI 内容准确吗？", "ai_feedback.accurate": "准确", "ai_feedback.inaccurate": "不准确", "ai_feedback.thanks": "感谢反馈，我们已记录并会人工复核。"}, "zh-Hant": {"onboarding.welcome.title": "歡迎使用糖跡", "onboarding.welcome.body_ref": "糖跡協助你記錄血糖、用藥、飲食與運動，並回顧趨勢。\n請先了解三件事：\n- 糖跡不是醫療器械，不測量血糖。\n- 糖跡不提供診斷、治療或用藥建議，也不預測血糖。\n- 糖跡不替代醫生。作出醫療決定前請諮詢醫生。\n如身體不適或出現緊急情況，請立即求醫，或在香港致電 999。", "onboarding.welcome.cta": "我已了解", "age.title": "確認你的年齡", "age.body_ref": "糖跡僅供 18 歲或以上人士使用。\n請輸入你的出生日期。我們只用它確認你的年齡，不會要求你提供身分證明文件。", "age.cta": "繼續", "age.under18": "抱歉，糖跡暫不適合你使用。如你有血糖管理需要，請與家人或醫護人員一起處理。", "terms.title": "條款與私隱政策", "terms.checkbox": "我已閱讀並同意《服務條款》與《私隱政策》", "terms.cta": "同意並繼續", "health_consent.title": "我們需要處理你的健康資料", "health_consent.body_ref": "為了提供記錄、圖表與趨勢功能，我們需要處理你輸入的健康資料，包括血糖讀數、用藥、飲食、運動、體感與備註。\n- 這些資料預設只儲存在你的裝置上。\n- 我們不會用於廣告或市場推廣。\n- 我們不會出售你的資料。\n- 你可以隨時匯出、更正或刪除。", "health_consent.checkbox": "我同意糖跡按《私隱政策》處理我的健康資料", "health_consent.cta_primary": "同意並繼續", "health_consent.cta_secondary": "暫不使用", "healthkit.title": "從「健康」匯入血糖讀數（可選）", "healthkit.body_ref": "如果你的血糖機或連續血糖監測儀的配套 App 已把讀數寫入 iPhone 的「健康」App，糖跡可以把它们匯入，省去手動輸入。\n- 糖跡只會讀取血糖樣本，不會寫入任何資料。\n- 讀數由你的裝置測量，糖跡只作記錄。\n- 你可以隨時在「設定」>「健康」中撤回授權。", "healthkit.cta_primary": "前往授權", "healthkit.cta_secondary": "稍後再說", "camera.title": "用相機記錄餐點（可選）", "camera.body_ref": "拍攝餐點照片，糖跡會估算熱量與碳水化合物。\n- 照片只儲存在你的裝置上。\n- 估算值僅供參考，可能不準確。\n- 相機不會用於測量血糖。", "camera.cta_primary": "允許相機", "camera.cta_secondary": "不用", "voice.title": "用語音輸入記錄（可選）", "voice.body_ref": "說出你的記錄，例如「昨晚睡前 6.1，餐後兩小時 8.9」，糖跡會協助你轉成結構化記錄。\n- 語音在你的裝置上處理。\n- 關閉後仍可用文字輸入。", "voice.cta_primary": "允許語音", "voice.cta_secondary": "不用", "notif.title": "提醒通知（可選）", "notif.body_ref": "糖跡可以在你設定的時間提醒你記錄。\n- 通知內容不會包含你的血糖數值或任何健康資料。\n- 關閉通知後，所有提醒仍可在 App 內查看。", "notif.opt_reminder": "記錄提醒", "notif.opt_marketing": "產品與優惠資訊（可隨時取消）", "notif.cta": "完成", "cloud_ai.title": "雲端 AI 增強（可選）", "cloud_ai.provider": "Microsoft Corporation（微軟）", "cloud_ai.transmit_ref": "開啟後，以下資料會傳送至 Microsoft Corporation（微軟），用於解析你的輸入並生成文字摘要：\n會傳送\n- 去識別化後的血糖數值、單位、測量類型與相對時間\n- 你輸入的文字內容或語音轉寫內容\n- 餐點照片中食物區域的裁剪圖像\n不會傳送\n- 你的姓名、電郵地址、帳戶資料\n- 備註文字\n- 完整健康檔案\n- 裝置識別碼與精確時間戳", "cloud_ai.location": "香港區域，可能在亞太地區內的其他區域處理", "cloud_ai.retention": "服務商的濫用監控可能保留最多 30 天；我們已申請關閉該保留，但無法保證零保留", "cloud_ai.training": "微軟不會用你的資料訓練或改進其模型", "cloud_ai.off_path": "設定 > 雲端 AI 增強", "cloud_ai.cta_on": "開啟", "cloud_ai.cta_off": "暫不開啟", "settings.ai.title": "人工智能", "settings.ai.master": "人工智能功能（總開關）", "settings.ai.cloud": "雲端 AI 增強", "settings.ai.records": "我的 AI 記錄", "paywall.title": "糖跡 Plus", "paywall.body_ref": "解鎖更多功能：\n- 匯出 PDF 報告\n- 長期趨勢（超過 90 天）\n- 多裝置端對端加密同步\n- 雲端 AI 增強與 AI 高級摘要\n免費功能不受影響：記錄、圖表、HealthKit 匯入、匯出 CSV、刪除帳戶，全部免費。", "paywall.plan_monthly": "HK$38／月", "paywall.plan_annual": "HK$238／年", "paywall.plan_annual_equiv": "折算約 HK$19.8／月", "paywall.trial_disclosure": "首 1 個月免費，其後按所選方案自動續期（每月 HK$38 或每年 HK$238），除非你在續期前取消。可隨時在 App Store 的訂閱設定中取消；取消後仍可使用至目前週期結束。", "paywall.cta_trial": "開始 1 個月免費試用", "paywall.cta_restore": "恢復購買", "export.title": "匯出記錄", "export.body_ref": "CSV 匯出為免費功能，包含你的全部記錄。\nPDF 報告為訂閱功能。\n匯出的檔案由你自行保管與分享。檔案不是醫療報告。", "export.cta_csv": "匯出 CSV", "export.cta_pdf": "匯出 PDF（需訂閱）", "delete.title": "刪除帳戶及全部資料", "delete.body_ref": "刪除後以下資料會被永久移除：\n- 裝置上的全部記錄\n- 伺服器端的帳戶資料與備份\n- AI 處理記錄與稽核日誌（法律要求保留的部分除外）\n- 第三方處理者持有的你的資料\n刪除後無法復原。 如需保留記錄，請先匯出。", "delete.confirm_hint": "輸入「刪除」以確認", "delete.cta_delete": "永久刪除", "delete.cta_cancel": "取消", "delete.done": "你的帳戶與全部資料已刪除。", "disclaimer.launch": "本應用程式不提供醫療建議。作出醫療決定前請諮詢醫生。", "disclaimer.chart": "本應用程式僅作記錄，不是醫療器械。讀數由你的血糖機或連續血糖監測儀測量。", "disclaimer.ai": "AI 生成，僅供參考，不構成醫療建議。", "extreme.body": "這個讀數明顯偏離你設定的範圍。糖跡不能判斷原因，也不能提供處置建議。如你身體不適，請立即求醫，或在香港致電 999。", "extreme.cta": "我知道了", "out_of_range.body": "這個讀數超出你設定的範圍（{low}–{high} {unit}）。建議聯絡醫護人員。糖跡不提供醫療建議。", "push.record_confirm": "你有 1 條待確認的記錄", "push.nothing_today": "今日尚未記錄", "push.trial_ending": "你的免費試用即將結束，可在 App Store 訂閱設定中管理", "push.renewal": "你的訂閱即將續期，可在 App Store 訂閱設定中管理", "edu.disclaimer": "本內容僅供一般參考，不構成醫療建議。內容來源：{source}，更新日期：{date}。", "ai_feedback.question": "這段 AI 內容準確嗎？", "ai_feedback.accurate": "準確", "ai_feedback.inaccurate": "不準確", "ai_feedback.thanks": "感謝反饋，我們已記錄並會人工複核。"}, "en": {"onboarding.welcome.title": "Welcome to GlucoTrail", "onboarding.welcome.body_ref": "GlucoTrail helps you record glucose, medication, meals and activity, and review trends.\nThree things to know first:\n- GlucoTrail is not a medical device and does not measure glucose.\n- GlucoTrail does not provide diagnosis, treatment or medication advice, and does not predict glucose.\n- GlucoTrail is not a substitute for a doctor. Consult a doctor before making medical decisions.\nIf you feel unwell or face an emergency, seek medical attention immediately, or call 999 in Hong Kong.", "onboarding.welcome.cta": "I understand", "age.title": "Confirm your age", "age.body_ref": "GlucoTrail is intended only for persons aged 18 or above.\nPlease enter your date of birth. We use it only to confirm your age and will not ask for identity documents.", "age.cta": "Continue", "age.under18": "Sorry, GlucoTrail is not suitable for you at this time. If you need help managing glucose, please do so with family or a healthcare professional.", "terms.title": "Terms and Privacy Policy", "terms.checkbox": "I have read and agree to the Terms of Service and the Privacy Policy", "terms.cta": "Agree and continue", "health_consent.title": "We need to process your health data", "health_consent.body_ref": "To provide recording, charts and trend features, we need to process the health data you enter, including glucose readings, medication, meals, activity, symptoms and notes.\n- This data is stored only on your device by default.\n- We do not use it for advertising or marketing.\n- We do not sell your data.\n- You can export, correct or delete it at any time.", "health_consent.checkbox": "I agree that GlucoTrail may process my health data in accordance with the Privacy Policy", "health_consent.cta_primary": "Agree and continue", "health_consent.cta_secondary": "Not now", "healthkit.title": "Import glucose readings from Health (optional)", "healthkit.body_ref": "If the companion app of your glucose meter or continuous glucose monitor already writes readings to the Health app on your iPhone, GlucoTrail can import them so you don't have to type them in.\n- GlucoTrail only reads glucose samples and never writes any data.\n- Readings are measured by your device; GlucoTrail only records them.\n- You can withdraw authorisation at any time in Settings > Health.", "healthkit.cta_primary": "Go to authorisation", "healthkit.cta_secondary": "Maybe later", "camera.title": "Record meals with the camera (optional)", "camera.body_ref": "Take a photo of your meal and GlucoTrail will estimate calories and carbohydrates.\n- Photos are stored only on your device.\n- Estimates are for reference only and may be inaccurate.\n- The camera is not used to measure glucose.", "camera.cta_primary": "Allow camera", "camera.cta_secondary": "Not now", "voice.title": "Enter records by voice (optional)", "voice.body_ref": "Say your record, for example \"6.1 before bed last night, 8.9 two hours after a meal\", and GlucoTrail will turn it into a structured record.\n- Speech is processed on your device.\n- Text entry remains available if you turn this off.", "voice.cta_primary": "Allow voice", "voice.cta_secondary": "Not now", "notif.title": "Reminder notifications (optional)", "notif.body_ref": "GlucoTrail can remind you to record at times you choose.\n- Notifications never contain your glucose values or any health data.\n- If you turn notifications off, all reminders remain viewable in the App.", "notif.opt_reminder": "Recording reminders", "notif.opt_marketing": "Product and offers (cancel any time)", "notif.cta": "Done", "cloud_ai.title": "Cloud AI Enhancement (optional)", "cloud_ai.provider": "Microsoft Corporation", "cloud_ai.transmit_ref": "When enabled, the following data is transmitted to Microsoft Corporation to parse your input and generate text summaries:\nTransmitted\n- De-identified glucose values, units, measurement types and relative timing\n- Text you enter, or transcripts of your voice input\n- Cropped images of the food area of meal photos\nNot transmitted\n- Your name, email address or account details\n- Note text\n- Your complete health record\n- Device identifiers and precise timestamps", "cloud_ai.location": "Hong Kong region; processing may occur in other regions within the Asia Pacific area", "cloud_ai.retention": "The provider's abuse monitoring may retain data for up to 30 days. We have applied to disable that retention, but we cannot guarantee zero retention", "cloud_ai.training": "Microsoft does not use your data to train or improve its models", "cloud_ai.off_path": "Settings > Cloud AI Enhancement", "cloud_ai.cta_on": "Turn on", "cloud_ai.cta_off": "Not now", "settings.ai.title": "Artificial intelligence", "settings.ai.master": "AI features (master switch)", "settings.ai.cloud": "Cloud AI Enhancement", "settings.ai.records": "My AI records", "paywall.title": "GlucoTrail Plus", "paywall.body_ref": "Unlock more features:\n- PDF report export\n- Long-term trends (over 90 days)\n- End-to-end encrypted multi-device sync\n- Cloud AI Enhancement and advanced AI summaries\nFree features are unaffected: recording, charts, HealthKit import, CSV export and account deletion are all free.", "paywall.plan_monthly": "HK$38 / month", "paywall.plan_annual": "HK$238 / year", "paywall.plan_annual_equiv": "about HK$19.8 / month", "paywall.trial_disclosure": "First month free, then renews automatically at the plan you choose (HK$38 per month or HK$238 per year) unless you cancel before renewal. Cancel any time in your App Store subscription settings; you keep access until the end of the current period.", "paywall.cta_trial": "Start 1-month free trial", "paywall.cta_restore": "Restore purchases", "export.title": "Export records", "export.body_ref": "CSV export is free and includes all your records.\nPDF reports are a subscription feature.\nExported files are yours to keep and share. They are not medical reports.", "export.cta_csv": "Export CSV", "export.cta_pdf": "Export PDF (subscription)", "delete.title": "Delete account and all data", "delete.body_ref": "Deleting permanently removes:\n- All records on your device\n- Server-side account data and backups\n- AI processing records and audit logs (except where retention is required by law)\n- Your data held by third party processors\nDeletion cannot be undone. Please export any records you wish to keep first.", "delete.confirm_hint": "Type DELETE to confirm", "delete.cta_delete": "Delete permanently", "delete.cta_cancel": "Cancel", "delete.done": "Your account and all data have been deleted.", "disclaimer.launch": "This app does not provide medical advice. Consult a doctor before making medical decisions.", "disclaimer.chart": "This app records only and is not a medical device. Readings are measured by your glucose meter or continuous glucose monitor.", "disclaimer.ai": "AI-generated, for reference only, not medical advice.", "extreme.body": "This reading deviates markedly from the range you set. GlucoTrail cannot determine why and cannot provide advice on what to do. If you feel unwell, seek medical attention immediately, or call 999 in Hong Kong.", "extreme.cta": "I understand", "out_of_range.body": "This reading is outside the range you set ({low}–{high} {unit}). Consider contacting a healthcare professional. GlucoTrail does not provide medical advice.", "push.record_confirm": "You have 1 record to confirm", "push.nothing_today": "Nothing recorded yet today", "push.trial_ending": "Your free trial is ending soon. Manage it in your App Store subscription settings", "push.renewal": "Your subscription renews soon. Manage it in your App Store subscription settings", "edu.disclaimer": "This content is for general reference only and is not medical advice. Source: {source}, updated: {date}.", "ai_feedback.question": "Is this AI content accurate?", "ai_feedback.accurate": "Accurate", "ai_feedback.inaccurate": "Inaccurate", "ai_feedback.thanks": "Thank you. We have logged this and will review it manually."}};
+const CHROME = {"zh-Hans": {"back": "上一步", "next": "下一步", "skip": "跳过", "jump": "界面跳转", "proto": "界面原型 —— 不是 App，不能提审", "sample": "示例数据（虚构）", "confirm_word": "删除", "lang": "语言", "off": "关闭", "on": "开启", "demo": "自动演示首启流程", "stop": "停止演示", "flow": "首启流程", "keys": "快捷键：← → 翻页，数字键跳转，D 演示，Esc 停止"}, "zh-Hant": {"back": "上一步", "next": "下一步", "skip": "跳過", "jump": "介面跳轉", "proto": "介面原型 —— 不是 App，不能提審", "sample": "示例資料（虛構）", "confirm_word": "刪除", "lang": "語言", "off": "關閉", "on": "開啟", "demo": "自動演示首次啟動流程", "stop": "停止演示", "flow": "首次啟動流程", "keys": "快捷鍵：← → 翻頁，數字鍵跳轉，D 演示，Esc 停止"}, "en": {"back": "Back", "next": "Next", "skip": "Skip", "jump": "Jump to screen", "proto": "UI prototype — not the App, cannot be submitted", "sample": "Sample data (fictional)", "confirm_word": "DELETE", "lang": "Language", "off": "Off", "on": "On", "demo": "Auto-play first-launch flow", "stop": "Stop", "flow": "First-launch flow", "keys": "Keys: ← → navigate, digits jump, D demo, Esc stop"}};
+const SCREENS = [{"id": "welcome", "title": "onboarding.welcome.title", "body": ["onboarding.welcome.body_ref"], "cta": [{"id": "onboarding.welcome.cta", "primary": true, "next": true}]}, {"id": "age", "title": "age.title", "body": ["age.body_ref"], "input": "dob", "cta": [{"id": "age.cta", "primary": true, "next": true}]}, {"id": "terms", "title": "terms.title", "body": [], "checkbox": ["terms.checkbox"], "cta": [{"id": "terms.cta", "primary": true, "next": true, "gate": true}]}, {"id": "health", "title": "health_consent.title", "body": ["health_consent.body_ref"], "checkbox": ["health_consent.checkbox"], "cta": [{"id": "health_consent.cta_primary", "primary": true, "next": true, "gate": true}, {"id": "health_consent.cta_secondary", "next": true}]}, {"id": "healthkit", "title": "healthkit.title", "body": ["healthkit.body_ref"], "cta": [{"id": "healthkit.cta_primary", "primary": true, "next": true}, {"id": "healthkit.cta_secondary", "next": true}]}, {"id": "camera", "title": "camera.title", "body": ["camera.body_ref"], "cta": [{"id": "camera.cta_primary", "primary": true, "next": true}, {"id": "camera.cta_secondary", "next": true}]}, {"id": "voice", "title": "voice.title", "body": ["voice.body_ref"], "cta": [{"id": "voice.cta_primary", "primary": true, "next": true}, {"id": "voice.cta_secondary", "next": true}]}, {"id": "notif", "title": "notif.title", "body": ["notif.body_ref"], "checkbox": ["notif.opt_reminder", "notif.opt_marketing"], "cta": [{"id": "notif.cta", "primary": true, "next": true}]}, {"id": "cloudai", "title": "cloud_ai.title", "body": ["cloud_ai.transmit_ref", "cloud_ai.location", "cloud_ai.retention", "cloud_ai.training", "cloud_ai.off_path"], "toggle": {"id": "cloud_ai.title", "default": false}, "cta": [{"id": "cloud_ai.cta_on", "primary": true, "next": true}, {"id": "cloud_ai.cta_off", "next": true}]}, {"id": "home", "title": "disclaimer.launch", "mock": "timeline", "body": ["disclaimer.chart", "disclaimer.ai"], "cta": [{"id": "out_of_range.body", "action": "goto:outofrange"}, {"id": "extreme.body", "action": "goto:extreme"}]}, {"id": "outofrange", "title": "out_of_range.body", "body": [], "plain": true, "cta": [{"id": "extreme.cta", "next": true}]}, {"id": "extreme", "title": "extreme.body", "body": [], "plain": true, "cta": [{"id": "extreme.cta", "primary": true, "next": true}]}, {"id": "paywall", "title": "paywall.title", "body": ["paywall.body_ref"], "plans": ["paywall.plan_monthly", "paywall.plan_annual", "paywall.plan_annual_equiv"], "note": ["paywall.trial_disclosure"], "cta": [{"id": "paywall.cta_trial", "primary": true, "next": true}, {"id": "paywall.cta_restore", "next": false}]}, {"id": "export", "title": "export.title", "body": ["export.body_ref"], "mock": "export", "cta": [{"id": "export.cta_csv", "primary": true, "next": true}, {"id": "export.cta_pdf", "next": false}]}, {"id": "delete", "title": "delete.title", "body": ["delete.body_ref"], "input": "confirm", "note": ["delete.confirm_hint"], "cta": [{"id": "delete.cta_delete", "primary": true, "action": "delete"}, {"id": "delete.cta_cancel", "next": true}]}, {"id": "settings", "title": "settings.ai.title", "body": [], "rows": [["settings.ai.master", true], ["settings.ai.cloud", false], ["settings.ai.records", null]], "cta": []}, {"id": "push", "title": "push", "body": [], "plain": true, "list": ["push.record_confirm", "push.nothing_today", "push.trial_ending", "push.renewal"], "cta": []}, {"id": "edu", "title": "edu.disclaimer", "body": [], "plain": true, "cta": []}, {"id": "feedback", "title": "ai_feedback.question", "body": [], "plain": true, "cta": [{"id": "ai_feedback.accurate", "action": "thanks"}, {"id": "ai_feedback.inaccurate", "action": "thanks"}]}];
+const SAMPLES = {"{low}": "4.0", "{high}": "7.8", "{unit}": "mmol/L", "{source}": "（示例来源）", "{date}": "2026-12-01"};
+let lang = 'zh-Hans', idx = 0;
+const FLOW = ['welcome','age','terms','health','healthkit','camera','voice','notif','cloudai','home'];
+let demoTimer = null;
+
+function stopDemo(){ if (demoTimer){ clearInterval(demoTimer); demoTimer = null; } updateDemoBtn(); }
+function startDemo(){
+  stopDemo();
+  let i = FLOW.indexOf(SCREENS[idx].id);
+  if (i < 0) i = 0;
+  const jump = () => { const j = SCREENS.findIndex(s => s.id === FLOW[i]); if (j >= 0){ idx = j; render(); } };
+  jump();
+  demoTimer = setInterval(() => {
+    i++;
+    if (i >= FLOW.length){ stopDemo(); return; }
+    jump();
+  }, 1400);
+  updateDemoBtn();
+}
+function updateDemoBtn(){
+  const b = document.getElementById('demoBtn');
+  if (b) b.textContent = demoTimer ? c('stop') : c('demo');
+}
+function updateFlowPos(){
+  const el = document.getElementById('flowPos');
+  if (!el) return;
+  const i = FLOW.indexOf(SCREENS[idx].id);
+  el.textContent = i >= 0 ? (c('flow') + ' ' + (i + 1) + '/' + FLOW.length) : '';
+}
+
+function t(id){ return (S[lang] && S[lang][id]) || id; }
+function c(k){ return CHROME[lang][k] || k; }
+function sub(text){ let o = text; for (const k in SAMPLES) o = o.split(k).join(SAMPLES[k]); return o; }
+
+function renderBody(text){
+  const wrap = document.createElement('div');
+  const lines = sub(text).split('\n');
+  let ul = null;
+  for (const raw of lines){
+    const line = raw.trim();
+    if (!line) { ul = null; continue; }
+    if (line.startsWith('- ')){
+      if (!ul){ ul = document.createElement('ul'); wrap.appendChild(ul); }
+      const li = document.createElement('li'); li.textContent = line.slice(2); ul.appendChild(li);
+      continue;
+    }
+    ul = null;
+    const p = document.createElement('p');
+    if (line.length <= 8 && !/[。：:]$/.test(line)) { p.className = 'lead'; }
+    p.textContent = line;
+    wrap.appendChild(p);
+  }
+  return wrap;
+}
+
+function render(){
+  const sc = SCREENS[idx];
+  document.getElementById('proto').textContent = c('proto');
+  document.getElementById('langLabel').textContent = c('lang') + ' ';
+  document.getElementById('jumpLabel').textContent = c('jump');
+  document.getElementById('back').textContent = c('back');
+  document.getElementById('next').textContent = c('next');
+  document.getElementById('hint').textContent = c('sample');
+  document.getElementById('foot').textContent = c('proto') + ' · ' + c('sample') + ' · ' + c('keys');
+
+  const nav = document.getElementById('nav'); nav.innerHTML = '';
+  SCREENS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.textContent = (i + 1) + '. ' + t(s.title).slice(0, 18);
+    if (i === idx) b.className = 'on';
+    b.onclick = () => { idx = i; render(); };
+    nav.appendChild(b);
+  });
+
+  document.getElementById('title').textContent = sub(t(sc.title));
+  const body = document.getElementById('body'); body.innerHTML = '';
+
+  if (sc.mock === 'export'){
+    const m = document.createElement('div'); m.className = 'mock';
+    m.innerHTML = '<div class="row"><span>CSV</span><span>07:10 · 5.6 mmol/L</span></div>' +
+                  '<div class="row"><span>CSV</span><span>12:40 · 8.9 mmol/L</span></div>' +
+                  '<div class="row"><span>CSV</span><span>22:15 · 6.1 mmol/L</span></div>' +
+                  '<div class="row" style="margin-top:8px"><span>PDF</span><span>🔒 ' + t('export.cta_pdf') + '</span></div>';
+    body.appendChild(m);
+  }
+  if (sc.mock === 'timeline'){
+    const m = document.createElement('div'); m.className = 'mock';
+    m.innerHTML = '<div class="row"><span>07:10</span><span>5.6 mmol/L</span></div><div class="bar"></div>' +
+                  '<div class="row"><span>12:40</span><span>8.9 mmol/L</span></div><div class="bar"></div>' +
+                  '<div class="row"><span>22:15</span><span>6.1 mmol/L</span></div><div class="bar"></div>';
+    body.appendChild(m);
+  }
+  (sc.body || []).forEach(id => body.appendChild(renderBody(t(id))));
+  (sc.plans || []).forEach((id, i) => {
+    const d = document.createElement('div'); d.className = 'plan';
+    d.innerHTML = '<span>' + sub(t(id)) + '</span>' + (i === 2 ? '<small></small>' : '');
+    body.appendChild(d);
+  });
+  (sc.note || []).forEach(id => {
+    const d = document.createElement('div'); d.className = 'note'; d.textContent = sub(t(id)); body.appendChild(d);
+  });
+  (sc.list || []).forEach(id => {
+    const d = document.createElement('div'); d.className = 'note'; d.textContent = sub(t(id)); body.appendChild(d);
+  });
+  (sc.rows || []).forEach(([id, def]) => {
+    const d = document.createElement('div'); d.className = 'toggle';
+    const label = document.createElement('span'); label.textContent = t(id);
+    const sw = document.createElement('button'); sw.className = 'switch' + (def ? ' on' : '');
+    sw.onclick = () => sw.classList.toggle('on');
+    d.appendChild(label); d.appendChild(sw); body.appendChild(d);
+  });
+  if (sc.toggle){
+    const d = document.createElement('div'); d.className = 'toggle';
+    const label = document.createElement('span'); label.textContent = c('off');
+    const sw = document.createElement('button'); sw.className = 'switch';
+    sw.onclick = () => { sw.classList.toggle('on'); label.textContent = sw.classList.contains('on') ? c('on') : c('off'); };
+    d.appendChild(label); d.appendChild(sw); body.appendChild(d);
+  }
+  (sc.checkbox || []).forEach(id => {
+    const d = document.createElement('label'); d.className = 'chk';
+    const cb = document.createElement('input'); cb.type = 'checkbox';
+    cb.onchange = () => gate();
+    d.appendChild(cb);
+    const s = document.createElement('span'); s.textContent = t(id);
+    d.appendChild(s); body.appendChild(d);
+  });
+  if (sc.input === 'dob'){
+    const i = document.createElement('input'); i.type = 'date'; i.id = 'dob';
+    i.onchange = () => {
+      const v = i.value; if (!v) return;
+      const b = new Date(v), now = new Date();
+      let age = now.getFullYear() - b.getFullYear();
+      const m = now.getMonth() - b.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+      const old = document.getElementById('under18'); if (old) old.remove();
+      if (age < 18){
+        const d = document.createElement('div'); d.className = 'note'; d.id = 'under18';
+        d.textContent = t('age.under18'); body.appendChild(d);
+      }
+      gate();
+    };
+    body.appendChild(i);
+  }
+  if (sc.input === 'confirm'){
+    const i = document.createElement('input'); i.type = 'text'; i.id = 'confirmInput';
+    i.placeholder = c('confirm_word');
+    i.oninput = () => gate();
+    body.appendChild(i);
+  }
+
+  const ctas = document.getElementById('ctas'); ctas.innerHTML = '';
+  (sc.cta || []).forEach(btn => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (btn.primary ? ' primary' : '') + (btn.action === 'delete' ? ' danger' : '');
+    b.textContent = sub(t(btn.id));
+    if (btn.gate) b.disabled = true;
+    b.onclick = () => {
+      if (btn.action === 'thanks'){
+        const d = document.createElement('div'); d.className = 'done';
+        d.textContent = t('ai_feedback.thanks'); body.appendChild(d); return;
+      }
+      if (btn.action === 'delete'){
+        const v = (document.getElementById('confirmInput') || {}).value || '';
+        if (v !== c('confirm_word')) return;
+        const d = document.createElement('div'); d.className = 'done';
+        d.textContent = t('delete.done'); body.appendChild(d); return;
+      }
+      if (btn.action && btn.action.startsWith('goto:')){
+        const target = btn.action.slice(5);
+        const j = SCREENS.findIndex(s => s.id === target);
+        if (j >= 0){ idx = j; render(); }
+        return;
+      }
+      if (btn.next) go(1);
+    };
+    ctas.appendChild(b);
+  });
+
+  updateDemoBtn();
+  updateFlowPos();
+  document.getElementById('back').disabled = idx === 0;
+  document.getElementById('next').disabled = idx === SCREENS.length - 1;
+  gate();
+}
+
+function gate(){
+  const sc = SCREENS[idx];
+  const need = (sc.cta || []).some(b => b.gate);
+  if (!need) return;
+  const boxes = Array.from(document.querySelectorAll('#body .chk input'));
+  const allChecked = boxes.length > 0 && boxes.every(x => x.checked);
+  const confirmOk = sc.input === 'confirm'
+    ? ((document.getElementById('confirmInput') || {}).value === c('confirm_word'))
+    : true;
+  document.querySelectorAll('#ctas .btn').forEach(b => { if (b.disabled !== undefined) b.disabled = !(allChecked && confirmOk); });
+}
+
+function go(d){ idx = Math.min(SCREENS.length - 1, Math.max(0, idx + d)); render(); }
+
+document.getElementById('demoBtn').onclick = () => { demoTimer ? stopDemo() : startDemo(); };
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '');
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { stopDemo(); go(1); }
+  else if (e.key === 'ArrowLeft') { stopDemo(); go(-1); }
+  else if (/^[0-9]$/.test(e.key)) { stopDemo(); const n = e.key === '0' ? 9 : (+e.key - 1); if (n < SCREENS.length){ idx = n; render(); } }
+  else if (e.key === 'd' || e.key === 'D') { demoTimer ? stopDemo() : startDemo(); }
+  else if (e.key === 'Escape') { stopDemo(); }
+});
+document.getElementById('back').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+document.getElementById('langSel').onchange = (e) => { lang = e.target.value; document.documentElement.lang = lang; render(); };
+render();
+</script>
+</body>
+</html>
